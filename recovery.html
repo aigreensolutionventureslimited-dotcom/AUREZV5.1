@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #05070a; color: white; font-family: 'Inter', sans-serif; }
+        .glass-panel { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .gold-text { color: #D4AF37; }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+
+    <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-12">
+            <span class="text-yellow-600 font-bold tracking-widest text-xs uppercase">Security Division</span>
+            <h1 class="text-4xl font-bold mt-2">Digital Asset <span class="gold-text">Recovery Center</span></h1>
+            <p class="text-gray-400 mt-4">Since 2013, we have successfully recovered over $450M in misplaced or stolen digital assets for our global clientele.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="md:col-span-1 space-y-6">
+                <div class="glass-panel p-6 rounded-2xl">
+                    <i class="fas fa-shield-halved text-2xl gold-text mb-4"></i>
+                    <h3 class="font-bold mb-2">Forensic Analysis</h3>
+                    <p class="text-xs text-gray-500">Our team uses advanced chain-analysis tools to trace assets across 25+ blockchains.</p>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl">
+                    <i class="fas fa-file-contract text-2xl gold-text mb-4"></i>
+                    <h3 class="font-bold mb-2">Legal Support</h3>
+                    <p class="text-xs text-gray-500">We provide notarized documentation for law enforcement and exchange verification.</p>
+                </div>
+            </div>
+
+            <div class="md:col-span-2 glass-panel p-8 rounded-3xl">
+                <form class="space-y-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs text-gray-500 uppercase font-bold">Full Name</label>
+                            <input type="text" class="w-full bg-black/50 border border-gray-700 p-3 rounded-lg mt-1 outline-none focus:border-yellow-600">
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-500 uppercase font-bold">Asset Type</label>
+                            <select class="w-full bg-black/50 border border-gray-700 p-3 rounded-lg mt-1 outline-none">
+                                <option>Bitcoin (BTC)</option>
+                                <option>Ethereum (ETH)</option>
+                                <option>USDT / USDC</option>
+                                <option>Other / NFT</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-xs text-gray-500 uppercase font-bold">Last Known Wallet Address</label>
+                        <input type="text" placeholder="0x... or bc1..." class="w-full bg-black/50 border border-gray-700 p-3 rounded-lg mt-1 outline-none font-mono text-sm">
+                    </div>
+
+                    <div>
+                        <label class="text-xs text-gray-500 uppercase font-bold">Nature of Loss</label>
+                        <textarea rows="4" placeholder="Explain how the assets were lost (e.g., incorrect network, scam, lost seed phrase)..." class="w-full bg-black/50 border border-gray-700 p-3 rounded-lg mt-1 outline-none"></textarea>
+                    </div>
+
+                    <button class="w-full bg-yellow-600 text-black font-bold py-4 rounded-xl hover:bg-yellow-500 transition shadow-lg shadow-yellow-600/20">
+                        Submit Recovery Request
+                    </button>
+                    <p class="text-[10px] text-center text-gray-500 uppercase tracking-tighter italic">End-to-End Encrypted Submission • Aurex Security Protocol v4.0</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

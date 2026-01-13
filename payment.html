@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Deposit | AUREX CAPITAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { background-color: #05070a; color: white; font-family: 'Inter', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); }
+        .gold-text { color: #D4AF37; }
+        .step-active { border-color: #D4AF37; color: #D4AF37; }
+        .admin-input { background: #000; border: 1px solid #333; color: #fff; border-radius: 8px; padding: 10px; font-size: 13px; width: 100%; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+
+    <div class="max-w-4xl w-full grid md:grid-cols-2 gap-8">
+        
+        <div class="space-y-6">
+            <div class="flex items-center space-x-2 mb-8">
+                <div class="w-8 h-8 bg-yellow-600 rounded-lg flex items-center justify-center font-bold text-black italic">A</div>
+                <span class="text-xl font-bold tracking-tighter uppercase">Aurex <span class="font-light text-gray-400">Secure Pay</span></span>
+            </div>
+
+            <h1 class="text-3xl font-bold">Complete Your <br><span class="gold-text">Investment Deposit</span></h1>
+            <p class="text-gray-400">Please follow the steps to fund your account. Your deposit will be reflected in your dashboard after network confirmations.</p>
+
+            <div class="glass-card p-6 rounded-2xl border-l-4 border-yellow-600">
+                <p class="text-xs text-gray-500 uppercase font-bold mb-2">Selected Plan</p>
+                <div id="plan-display" class="text-2xl font-bold text-white">Starter Plan - $1,000</div>
+                <p class="text-sm text-green-500 mt-1"><i class="fas fa-chart-line mr-1"></i> Est. Weekly ROI: 10%</p>
+            </div>
+
+            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                <i class="fas fa-shield-check text-yellow-600"></i>
+                <span>SSL Encrypted Transaction</span>
+            </div>
+        </div>
+
+        <div class="glass-card p-8 rounded-3xl relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4">
+                <span class="text-[10px] bg-yellow-600/20 text-yellow-500 px-2 py-1 rounded font-bold uppercase">Step 1 of 2</span>
+            </div>
+
+            <div id="payment-step-1">
+                <label class="text-xs text-gray-500 uppercase font-bold">Choose Investment Tier</label>
+                <select id="plan-selector" onchange="updatePlan()" class="w-full bg-black/50 border border-gray-700 p-3 rounded-lg mt-2 mb-6 outline-none focus:border-yellow-600 text-sm">
+                    <option value="1000">Starter Plan ($1,000 Minimum)</option>
+                    <option value="5000">Professional Plan ($5,000 Minimum)</option>
+                    <option value="10000">Institutional Plan ($10,000 Minimum)</option>
+                </select>
+
+                <div class="text-center mb-6">
+                    <label class="text-xs text-gray-500 uppercase font-bold block text-left mb-2">Select Payment Method</label>
+                    <div id="method-container" class="grid grid-cols-3 gap-2 mb-6">
+                        </div>
+
+                    <p class="text-xs text-gray-500 mb-4 uppercase tracking-widest">Scan Address</p>
+                    <div class="w-40 h-40 bg-white mx-auto p-2 rounded-xl flex items-center justify-center mb-4">
+                        <img id="qr-display" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=loading" alt="QR Code">
+                    </div>
+                    
+                    <div class="bg-black/50 p-3 rounded-lg flex items-center justify-between text-[10px] font-mono border border-gray-800">
+                        <span id="address-display" class="truncate mr-2">Fetching address...</span>
+                        <button onclick="copyAddress()" class="text-yellow-500 hover:text-white"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+
+                <button onclick="nextStep()" class="w-full bg-yellow-600 text-black font-bold py-4 rounded-xl hover:bg-yellow-500 transition">
+                    I Have Sent the Payment
+                </button>
+            </div>
+
+            <div id="payment-step-2" class="hidden animate-fade-in">
+                <h3 class="font-bold mb-4">Confirm Transaction</h3>
+                <p class="text-sm text-gray-400 mb-6">Please upload a screenshot of your transaction receipt for verification.</p>
+                
+                <div class="space-y-4">
+                    <input type="text" placeholder="Transaction Hash (Optional)" class="w-full bg-black/50 border border-gray-700 p-3 rounded-lg outline-none text-sm">
+                    
+                    <div class="border-2 border-dashed border-gray-700 rounded-xl p-6 text-center hover:border-yellow-600 transition cursor-pointer">
+                        <i class="fas fa-cloud-upload-alt text-2xl text-gray-500 mb-2"></i>
+                        <p class="text-xs text-gray-400">Click to upload payment screenshot</p>
+                        <input type="file" class="hidden" id="pop-upload">
+                    </div>
+
+                    <button onclick="submitPayment()" class="w-full bg-green-600 text-white font-bold py-4 rounded-xl hover:bg-green-500 transition">
+                        Submit for Verification
+                    </button>
+                    <button onclick="prevStep()" class="w-full text-xs text-gray-500 hover:text-white transition">Back to address</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Supabase Configuration
+        const SB_URL = 'https://hovtaihyeeruakmfyion.supabase.co';
+        const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhvdnRhaWh5ZWVydWFrbWZ5aW9uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgyMzMzMDAsImV4cCI6MjA4MzgwOTMwMH0.tZPzQ8Pg3qSjrtaNxp0NVt0jTBUVkpVtDA_vA1hlllE';
+        const supabaseClient = supabase.createClient(SB_URL, SB_KEY);
+
+        let depositMethods = [];
+
+        // Load Live Addresses from Database
+        async function loadLiveAddresses() {
+            const { data, error } = await supabaseClient.from('deposit_methods').select('*');
+            if (error) return console.error("Error loading addresses:", error);
+            
+            depositMethods = data;
+            renderMethods();
+            if (data.length > 0) selectMethod(data[0].id); // Default to first method
+        }
+
+        function renderMethods() {
+            const container = document.getElementById('method-container');
+            container.innerHTML = depositMethods.map(m => `
+                <button onclick="selectMethod(${m.id})" id="btn-${m.id}" class="method-btn border border-gray-800 p-2 rounded-lg text-[10px] hover:border-yellow-600 transition">
+                    ${m.symbol}
+                </button>
+            `).join('');
+        }
+
+        function selectMethod(id) {
+            const method = depositMethods.find(m => m.id === id);
+            if (!method) return;
+
+            // Update UI
+            document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('border-yellow-600', 'bg-yellow-600/10'));
+            document.getElementById(`btn-${id}`).classList.add('border-yellow-600', 'bg-yellow-600/10');
+
+            // Set Address and QR
+            document.getElementById('address-display').innerText = method.address;
+            document.getElementById('qr-display').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${method.address}`;
+        }
+
+        function updatePlan() {
+            const select = document.getElementById('plan-selector');
+            const display = document.getElementById('plan-display');
+            const val = select.value;
+            const names = { "1000": "Starter", "5000": "Professional", "10000": "Institutional" };
+            display.innerText = `${names[val]} Plan - $${Number(val).toLocaleString()}`;
+        }
+
+        function copyAddress() {
+            const addr = document.getElementById('address-display').innerText;
+            navigator.clipboard.writeText(addr);
+            alert("Address Copied!");
+        }
+
+        function nextStep() {
+            document.getElementById('payment-step-1').classList.add('hidden');
+            document.getElementById('payment-step-2').classList.remove('hidden');
+        }
+
+        function prevStep() {
+            document.getElementById('payment-step-2').classList.add('hidden');
+            document.getElementById('payment-step-1').classList.remove('hidden');
+        }
+
+        function submitPayment() {
+            alert("Proof submitted! Your deposit is being verified by the Aurex Finance Team.");
+            window.location.href = "dashboard.html";
+        }
+
+        // Initialize
+        loadLiveAddresses();
+    </script>
+</body>
+</html>

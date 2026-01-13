@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Institutional Registration | AUREX CAPITAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #05070a; 
+            color: white; 
+        }
+
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.03); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(15px); 
+        }
+
+        .gold-text { color: #D4AF37; }
+
+        .input-field { 
+            background: rgba(0,0,0,0.4); 
+            border: 1px solid rgba(255,255,255,0.1); 
+            transition: all 0.3s ease; 
+        }
+
+        .input-field:focus { 
+            border-color: #D4AF37; 
+            outline: none; 
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.1); 
+        }
+
+        .btn-gold {
+            background: linear-gradient(90deg, #D4AF37 0%, #F2D06B 100%);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6 bg-[radial-gradient(circle_at_bottom,_var(--tw-gradient-stops))] from-yellow-900/10 via-[#05070a] to-[#05070a]">
+
+    <div class="max-w-lg w-full glass-card p-10 rounded-3xl shadow-2xl border border-white/10 relative overflow-hidden">
+        <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-yellow-600/10 rounded-full blur-3xl"></div>
+        
+        <div class="text-center mb-8 relative">
+            <div class="w-12 h-12 bg-gradient-to-tr from-yellow-600 to-yellow-300 rounded-xl flex items-center justify-center font-bold text-black text-xl mx-auto mb-4 italic shadow-lg shadow-yellow-600/20">A</div>
+            <h1 class="text-2xl font-bold uppercase tracking-widest">Create <span class="gold-text">Account</span></h1>
+            <p class="text-gray-500 text-[10px] mt-2 tracking-[0.2em] uppercase">Open an Institutional Investment Account</p>
+        </div>
+
+        <form id="signupForm" class="space-y-5 relative">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="text-[10px] text-gray-400 uppercase font-bold tracking-widest ml-1">Full Name</label>
+                    <input type="text" id="fullName" required placeholder="John Doe" 
+                           class="input-field w-full px-4 py-3 rounded-xl text-sm mt-1 text-white">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-400 uppercase font-bold tracking-widest ml-1">Country</label>
+                    <input type="text" id="country" required placeholder="United Kingdom" 
+                           class="input-field w-full px-4 py-3 rounded-xl text-sm mt-1 text-white">
+                </div>
+            </div>
+
+            <div>
+                <label class="text-[10px] text-gray-400 uppercase font-bold tracking-widest ml-1">Email Address</label>
+                <input type="email" id="email" required placeholder="investor@example.com" 
+                       class="input-field w-full px-4 py-3 rounded-xl text-sm mt-1 text-white">
+            </div>
+            
+            <div>
+                <label class="text-[10px] text-gray-400 uppercase font-bold tracking-widest ml-1">Secure Password</label>
+                <input type="password" id="password" required placeholder="••••••••" 
+                       class="input-field w-full px-4 py-3 rounded-xl text-sm mt-1 text-white">
+            </div>
+
+            <div>
+                <label class="text-[10px] text-gray-400 uppercase font-bold tracking-widest ml-1 text-yellow-500/70">Referral Code (Optional)</label>
+                <input type="text" id="referral" placeholder="AUREX-XXXX" 
+                       class="input-field w-full px-4 py-3 rounded-xl text-sm mt-1 border-yellow-600/20 text-white">
+            </div>
+
+            <div class="flex items-start space-x-2 py-2">
+                <input type="checkbox" required class="mt-1 accent-yellow-600">
+                <p class="text-[10px] text-gray-500 leading-relaxed">
+                    I agree to the <span class="text-white cursor-pointer hover:text-yellow-500">Terms of Service</span> and acknowledge the risk associated with digital asset investments.
+                </p>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-gold w-full text-black font-bold py-4 rounded-xl transition-all duration-300 active:scale-[0.98]">
+                <span id="btnText">Establish Account & Open Terminal</span>
+                <i class="fas fa-chevron-right ml-2 text-xs"></i>
+            </button>
+        </form>
+
+        <div class="mt-8 pt-6 border-t border-white/5 text-center">
+            <p class="text-xs text-gray-500">Already a registered partner?</p>
+            <a href="login.html" class="text-yellow-500 text-xs font-bold hover:text-yellow-400 transition underline underline-offset-4">Access Member Portal</a>
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURATION - Using your provided keys
+        const SB_URL = 'https://hovtaihyeeruakmfyion.supabase.co';
+        const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhvdnRhaWh5ZWVydWFrbWZ5aW9uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgyMzMzMDAsImV4cCI6MjA4MzgwOTMwMH0.tZPzQ8Pg3qSjrtaNxp0NVt0jTBUVkpVtDA_vA1hlllE';
+        
+        // Changed variable name to 'supabaseClient' to prevent naming conflict with the library
+        const supabaseClient = supabase.createClient(SB_URL, SB_KEY);
+
+        const signupForm = document.getElementById('signupForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+
+        signupForm.addEventListener('submit', async (e) => {
+            // Stops the page from refreshing on click
+            e.preventDefault();
+            
+            // Get Form Data
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const fullName = document.getElementById('fullName').value;
+
+            // UI Feedback
+            submitBtn.disabled = true;
+            btnText.innerText = "ESTABLISHING SECURE SESSION...";
+            submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+
+            try {
+                // 1. Register the User in Auth using corrected client name
+                const { data: authData, error: authError } = await supabaseClient.auth.signUp({
+                    email: email,
+                    password: password,
+                    options: { 
+                        data: { full_name: fullName } 
+                    }
+                });
+
+                if (authError) throw authError;
+
+                // 2. Create the User Profile in the database table
+                const { error: profileError } = await supabaseClient
+                    .from('profiles')
+                    .insert([
+                        { 
+                            id: authData.user.id, 
+                            email: email, 
+                            full_name: fullName,
+                            total_balance: 0, 
+                            net_profit: 0,
+                            status: 'Active'
+                        }
+                    ]);
+
+                if (profileError) throw profileError;
+
+                // 3. IMMEDIATE REDIRECT TO DASHBOARD
+                console.log("Profile created successfully. Redirecting...");
+                window.location.href = `dashboard.html?newuser=true&name=${encodeURIComponent(fullName)}`;
+
+            } catch (error) {
+                console.error("Authentication error:", error.message);
+                alert("Security Error: " + error.message);
+                submitBtn.disabled = false;
+                btnText.innerText = "Establish Account & Open Terminal";
+                submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+            }
+        });
+    </script>
+</body>
+</html>

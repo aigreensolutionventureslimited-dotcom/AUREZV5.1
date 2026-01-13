@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investor Terminal | AUREX CAPITAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #05070a; color: white; scroll-behavior: smooth; }
+        .glass-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); }
+        .gold-gradient { background: linear-gradient(90deg, #D4AF37 0%, #F2D06B 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-card { transition: all 0.3s ease; border-left: 4px solid transparent; }
+        .stat-card:hover { border-left-color: #D4AF37; background: rgba(255, 255, 255, 0.05); }
+        @keyframes pulse-green { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+        .live-dot { animation: pulse-green 2s infinite; }
+    </style>
+</head>
+<body class="min-h-screen flex bg-[#05070a]">
+    <nav class="w-64 border-r border-white/5 hidden md:flex flex-col p-6 space-y-8 bg-[#030406] sticky top-0 h-screen">
+        <div class="flex items-center space-x-2">
+            <div class="w-8 h-8 bg-yellow-600 rounded flex items-center justify-center font-bold text-black italic">A</div>
+            <span class="font-bold tracking-tighter text-sm uppercase">Aurex Terminal</span>
+        </div>
+        <div class="flex-1 space-y-2">
+            <a href="#" class="flex items-center space-x-3 p-3 rounded-lg bg-yellow-600/10 text-yellow-500 text-sm font-medium"><i class="fas fa-chart-pie"></i> <span>Overview</span></a>
+            <a href="payment.html" class="flex items-center space-x-3 p-3 rounded-lg text-gray-400 hover:bg-white/5 transition text-sm"><i class="fas fa-wallet"></i> <span>Make Deposit</span></a>
+            <a href="#transactions-section" class="flex items-center space-x-3 p-3 rounded-lg text-gray-400 hover:bg-white/5 transition text-sm"><i class="fas fa-history"></i> <span>Transactions</span></a>
+        </div>
+        <button onclick="logout()" class="flex items-center space-x-3 p-3 text-red-500 text-sm hover:bg-red-500/10 rounded-lg transition"><i class="fas fa-power-off"></i> <span>Disconnect</span></button>
+    </nav>
+
+    <main class="flex-1 p-6 md:p-10 overflow-y-auto">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h1 class="text-2xl font-bold">Welcome, <span id="user-name" class="gold-gradient">Investor</span></h1>
+                <div class="flex items-center space-x-2 text-[10px] text-gray-500 uppercase tracking-widest mt-1">
+                    <div class="w-2 h-2 bg-green-500 rounded-full live-dot"></div><span>Secure Live Connection</span>
+                </div>
+            </div>
+            <div class="glass-card px-4 py-2 rounded-full text-xs font-mono text-yellow-500">BTC/USD: <span id="btc-price">...</span></div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div class="glass-card p-8 rounded-3xl stat-card">
+                <p class="text-[10px] text-gray-500 uppercase tracking-widest mb-2">Total Value</p>
+                <h2 id="balance-display" class="text-4xl font-extrabold">$0.00</h2>
+            </div>
+            <div class="glass-card p-8 rounded-3xl stat-card">
+                <p class="text-[10px] text-gray-500 uppercase tracking-widest mb-2">Net Profit</p>
+                <h2 id="profit-display" class="text-4xl font-extrabold gold-gradient">$0.00</h2>
+            </div>
+        </div>
+
+        <div id="transactions-section" class="glass-card p-8 rounded-3xl">
+            <h3 class="text-sm font-bold uppercase tracking-widest mb-6">Recent Activity</h3>
+            <div id="transactions-list" class="space-y-4"></div>
+        </div>
+    </main>
+
+    <script>
+        const SUPABASE_URL = 'https://hovtaihyeeruakmfyion.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhvdnRhaWh5ZWVydWFrbWZ5aW9uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgyMzMzMDAsImV4cCI6MjA4MzgwOTMwMH0.tZPzQ8Pg3qSjrtaNxp0NVt0jTBUVkpVtDA_vA1hlllE';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        window.onload = async function() {
+            const { data: { user } } = await supabaseClient.auth.getUser();
+            if (!user) { window.location.href = 'login.html'; return; }
+            fetchProfile(user.id);
+            fetchTransactions(user.id);
+            updateBtcPrice();
+        };
+
+        async function fetchProfile(uid) {
+            const { data } = await supabaseClient.from('profiles').select('*').eq('id', uid).single();
+            if (data) {
+                document.getElementById('user-name').innerText = data.full_name;
+                document.getElementById('balance-display').innerText = `$${Number(data.total_balance).toLocaleString()}`;
+                document.getElementById('profit-display').innerText = `$${Number(data.net_profit).toLocaleString()}`;
+            }
+        }
+
+        async function fetchTransactions(uid) {
+            const { data } = await supabaseClient.from('transactions').select('*').eq('user_id', uid).order('created_at', { ascending: false });
+            const list = document.getElementById('transactions-list');
+            list.innerHTML = data.map(trx => `
+                <div class="flex justify-between items-center py-3 border-b border-white/5">
+                    <span class="text-xs">${trx.type}</span>
+                    <span class="text-xs font-bold text-green-500">+$${Number(trx.amount).toLocaleString()}</span>
+                </div>
+            `).join('');
+        }
+
+        async function updateBtcPrice() {
+            const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd');
+            const data = await res.json();
+            document.getElementById('btc-price').innerText = `$${data.bitcoin.usd.toLocaleString()}`;
+        }
+
+        async function logout() { await supabaseClient.auth.signOut(); window.location.href = 'index.html'; }
+    </script>
+</body>
+</html>

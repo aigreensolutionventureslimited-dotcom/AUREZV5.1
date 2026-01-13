@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login | AUREX CAPITAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { background-color: #05070a; font-family: 'Inter', sans-serif; color: white; }
+        .glass-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); }
+        .btn-gold { background: linear-gradient(90deg, #D4AF37 0%, #F2D06B 100%); color: black; font-weight: bold; }
+        input { outline: none; transition: border-color 0.2s; }
+        input:focus { border-color: #D4AF37 !important; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+    <div class="glass-card p-10 rounded-3xl w-full max-w-md">
+        <h2 class="text-2xl font-bold mb-6 text-center text-white">Admin <span class="text-yellow-500">Access</span></h2>
+        <div class="space-y-4">
+            <div>
+                <label class="text-[10px] text-gray-500 uppercase font-bold tracking-widest mb-1 block">Credentials</label>
+                <input id="email" type="email" placeholder="Admin Email" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white text-sm">
+            </div>
+            <input id="password" type="password" placeholder="Password" class="w-full bg-black/50 border border-white/10 p-3 rounded-lg text-white text-sm">
+            
+            <button onclick="handleLogin()" id="login-btn" class="w-full btn-gold p-3 rounded-lg transition transform hover:scale-[1.02] active:scale-95">
+                Authorize Terminal
+            </button>
+            
+            <p id="msg" class="text-red-500 text-[11px] text-center mt-2 font-medium"></p>
+        </div>
+    </div>
+
+    <script>
+        // Use unique variable names to avoid library conflicts
+        const SB_URL = 'https://hovtaihyeeruakmfyion.supabase.co';
+        const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhvdnRhaWh5ZWVydWFrbWZ5aW9uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgyMzMzMDAsImV4cCI6MjA4MzgwOTMwMH0.tZPzQ8Pg3qSjrtaNxp0NVt0jTBUVkpVtDA_vA1hlllE';
+        
+        // Use window.supabase to ensure the global library is accessed correctly
+        const supabaseAdmin = window.supabase.createClient(SB_URL, SB_KEY);
+
+        async function handleLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const msg = document.getElementById('msg');
+            const btn = document.getElementById('login-btn');
+
+            if (!email || !password) {
+                msg.innerText = "Please enter both email and password.";
+                return;
+            }
+
+            btn.innerText = "Authenticating...";
+            btn.disabled = true;
+            
+            try {
+                const { data, error } = await supabaseAdmin.auth.signInWithPassword({ email, password });
+
+                if (error) {
+                    msg.innerText = "Access Denied: " + error.message;
+                    btn.innerText = "Authorize Terminal";
+                    btn.disabled = false;
+                } else {
+                    // Redirects specifically to your core management file
+                    window.location.href = 'x9_aurex_manage_core.html';
+                }
+            } catch (err) {
+                msg.innerText = "System Error: Check Terminal Connection";
+                btn.disabled = false;
+            }
+        }
+
+        // Trigger login with Enter key
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') { handleLogin(); }
+        });
+    </script>
+</body>
+</html>
